@@ -1,16 +1,14 @@
 import 'package:apphimnario/model/author-model.dart';
 import 'package:apphimnario/model/edition-model.dart';
-import 'package:apphimnario/myprovider/DBProvider.dart';
 import 'package:http/http.dart' as http;
 import 'package:apphimnario/model/song-model.dart';
-import 'package:apphimnario/model/event-model.dart' ;
 import 'package:apphimnario/model/swing-model.dart';
 
 
 class HttpService{
 
   Future<List<SongModel>> getSongs() async {
-    var uri = Uri.parse("https://himnario.kambakfruta.com/api/song");
+    var uri = Uri.parse("https://kambakhimnario.tidecs.com/api/song");
 
     var response = await http.get(uri);
      if(response.statusCode == 200){
@@ -20,7 +18,7 @@ class HttpService{
     }
   }
   Future<List<SwingModel>> getSwing() async {
-    var uri = Uri.parse("https://himnario.kambakfruta.com/api/swing");
+    var uri = Uri.parse("https://kambakhimnario.tidecs.com/api/swing");
     var response = await http.get(uri);
     if(response.statusCode == 200){
       return swingFromJson(response.body);
@@ -29,7 +27,7 @@ class HttpService{
     }
   }
   Future<List<AuthorModel>> getAuthor() async {
-    var uri = Uri.parse("https://himnario.kambakfruta.com/api/author");
+    var uri = Uri.parse("https://kambakhimnario.tidecs.com/api/author");
     var response = await http.get(uri);
     if(response.statusCode == 200){
       return authorFromJson(response.body);
@@ -39,7 +37,7 @@ class HttpService{
 
   }
   Future<List<EditionModel>> getEdition() async {
-    var uri = Uri.parse("https://himnario.kambakfruta.com/api/edition");
+    var uri = Uri.parse("https://kambakhimnario.tidecs.com/api/edition");
     var response = await http.get(uri);
     if(response.statusCode == 200){
       return editionFromJson(response.body);

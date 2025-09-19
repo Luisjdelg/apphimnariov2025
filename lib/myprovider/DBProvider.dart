@@ -1,11 +1,14 @@
 import 'dart:io';
 import 'package:apphimnario/model/event-model.dart';
+import 'package:apphimnario/model/programa-model.dart';
 import 'package:apphimnario/model/song-model.dart';
 import 'package:apphimnario/model/swing-model.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqlite_api.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+
+import '../model/detalle-model.dart';
 
 class DBProvider {
   DBProvider._();
@@ -43,6 +46,13 @@ class DBProvider {
         "id_swing INTEGER NOT NULL,"
         "id_author INTEGER NOT NULL,"
         "id_edition INTEGER NOT NULL)");
+    await db.execute("CREATE TABLE programa ("
+        "id_programa INTEGER PRIMARY KEY NOT NULL,"
+        "name_programa VARCHAR(50) NOT NULL)");
+    await db.execute("CREATE TABLE detalle_programa ("
+        "id_detalle INTEGER PRIMARY KEY NOT NULL,"
+        "id_programa VARCHAR(50) NOT NULL,"
+        "id_song VARCHAR(50) NOT NULL)");
   }
   // evento
   newEvent(EventModel newEvent) async {
@@ -91,6 +101,80 @@ class DBProvider {
     }
     return list;
   }
+
+  // PROGRAMA
+  newPrograma(ProgramaModel newPrograma) async {
+    final db = await database;
+    print("insertando programa");
+    int res = await db!.rawUpdate(
+        "UPDATE programa SET name_programa = ? WHERE id_programa = ?",
+        [newPrograma.id_programa, newPrograma.name_programa]
+    );
+    if (res == 0) {
+      // El registro no existía previamente, se inserta uno nuevo
+      //res = await db.insert("programa", newPrograma.toMap());
+      res = await db.rawInsert(
+          "INSERT INTO programa (name_programa)"
+              " VALUES ('${newPrograma.name_programa}')");
+    }
+    print("insertando :"+res.toString());
+
+    return res;
+  }
+  deleteProgram(int id) async {
+    final db = await database;
+    db?.delete("programa", where: "id_programa = ?", whereArgs: [id]);
+  }
+  Future<List<ProgramaModel>> getAllProgram() async {
+    final db = await database;
+
+    var response = await db!.query("programa");
+    List<ProgramaModel> list;
+    if (response.isNotEmpty) {
+      print("llenando");
+      list = response.map((c) => ProgramaModel.fromMap(c)).toList();
+    } else {
+      print("vacio");
+      list = [];
+    }
+    return list;
+  }
+
+  // DETALLE PROGRAMA
+  newDetalle(DetalleModel newDetalle) async {
+    final db = await database;
+    print("insertando detalle");
+    int res = await db!.rawUpdate(
+        "UPDATE detalle_programa SET id_programa = ?, id_song = ? WHERE id_detalle = ?",
+        [newDetalle.id_detalle, newDetalle.id_programa, newDetalle.id_song]
+    );
+    if (res == 0) {
+      // El registro no existía previamente, se inserta uno nuevo
+      res = await db.rawInsert(
+          "INSERT INTO programa (id_programa,id_song)"
+              " VALUES (${newDetalle.id_programa},${newDetalle.id_song})");
+    }
+    print("insertando :"+res.toString());
+
+    return res;
+  }
+  deleteDetalle(int id) async {
+    final db = await database;
+    db?.delete("detalle_programa", where: "id_detalle = ?", whereArgs: [id]);
+  }
+  Future<List<DetalleModel>> getAllDetalle() async {
+    final db = await database;
+    var response = await db!.query("detalle_programa");
+    List<DetalleModel> list;
+    if (response.isNotEmpty) {
+      print("llenando");
+      list = response.map((c) => DetalleModel.fromMap(c)).toList();
+    } else {
+      print("vacio");
+      list = [];
+    }
+    return list;
+  }
   // Swing
   newSwing(SwingModel newSwing) async {
     final db = await database;
@@ -100,6 +184,7 @@ class DBProvider {
             " VALUES (${newSwing.idSwing},'${newSwing.nameSwing}')");
     return res;
   }
+
 
   Future<List<SwingModel>> getAllSwings() async {
     final db = await database;

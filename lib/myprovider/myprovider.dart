@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:apphimnario/data/http-services.dart';
 import 'package:apphimnario/model/author-model.dart';
 import 'package:apphimnario/model/edition-model.dart';
+import 'package:apphimnario/model/programa-model.dart';
 import 'package:apphimnario/model/song-model.dart';
 import 'package:apphimnario/model/event-model.dart';
 import 'package:apphimnario/model/swing-model.dart';
@@ -16,6 +17,8 @@ import 'package:http/http.dart' as http;
 class MyProvider extends ChangeNotifier{
   List<SongModel> songModel = [];
   List<SongModel> filtroSongs = [];
+
+  List<ProgramaModel> programaModel = [];
 
   List<EventModel> eventModel = [];
   List<SwingModel> swingModel = [];
@@ -53,9 +56,12 @@ class MyProvider extends ChangeNotifier{
       }
     notifyListeners();
   }
-
-
-
+  void getProgramData() async {
+    programaModel = [];
+    List<ProgramaModel> newPrograms = await DBProvider.bd.getAllProgram();
+    programaModel.addAll(newPrograms);
+    notifyListeners();
+  }
   void getSongsDat(int id_event, String tipo) async{
      if(tipo=="Evento"){
       songModel = await songHttpService.getSongs();
@@ -113,13 +119,13 @@ class MyProvider extends ChangeNotifier{
   // sincronizacion para evento
   void sincronizarEvents() async {
     var dataEvent;
-    var uri = Uri.parse("https://himnario.kambakfruta.com/api/event");
+    var uri = Uri.parse("https://kambakhimnario.tidecs.com/api/event");
     var data = await http.get(uri);
     if (data.statusCode == 200) {
       dataEvent = json.decode(data.body);
       for (int i = 0; i < dataEvent.length; i++) {
         await DBProvider.bd.newEvent(EventModel(
-          idEvent: int.parse(dataEvent[i]["id_event"]),
+          idEvent: dataEvent[i]["id_event"],
           nameEvent: dataEvent[i]["name_event"],
         ));
       }
@@ -131,7 +137,7 @@ class MyProvider extends ChangeNotifier{
   void sincronizarSwings() async {
     print("sincronisa la tabla swing");
     var dataSwing;
-    var uri = Uri.parse("https://himnario.kambakfruta.com/api/swing");
+    var uri = Uri.parse("https://kambakhimnario.tidecs.com/api/swing");
     var data = await http.get(uri);
     if (data.statusCode == 200) {
       dataSwing = json.decode(data.body);
@@ -147,21 +153,21 @@ class MyProvider extends ChangeNotifier{
   // sincronizacion para song
   void sincronizarSongs() async {
     var dataSong;
-    var uri = Uri.parse("https://himnario.kambakfruta.com/api/song");
+    var uri = Uri.parse("https://kambakhimnario.tidecs.com/api/song");
     var data = await http.get(uri);
 
     if (data.statusCode == 200) {
       dataSong = json.decode(data.body);
       for (int i = 0; i < dataSong.length; i++) {
         await DBProvider.bd.newSong(SongModel(
-          idSong: int.parse(dataSong[i]["id_song"]),
+          idSong: dataSong[i]["id_song"],
           titleSong: dataSong[i]["title_song"],
           noteSong: dataSong[i]["note_song"],
           descriptionSong: dataSong[i]["description_song"],
-          id_eventSong: int.parse(dataSong[i]["id_event"]),
-          id_swingSong: int.parse(dataSong[i]["id_swing"]),
-          id_authorSong: int.parse(dataSong[i]["id_author"]),
-          id_editionSong: int.parse(dataSong[i]["id_edition"])
+          id_eventSong: dataSong[i]["id_event"],
+          id_swingSong: dataSong[i]["id_swing"],
+          id_authorSong: dataSong[i]["id_author"],
+          id_editionSong: dataSong[i]["id_edition"]
         ));
       }
     }

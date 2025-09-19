@@ -8,13 +8,14 @@ import 'package:apphimnario/myprovider/myprovider.dart';
 import 'package:apphimnario/pages/config/config-page.dart';
 import 'package:apphimnario/pages/details/details-song.dart';
 import 'package:apphimnario/pages/home/research-box.dart';
+import 'package:apphimnario/pages/plan/plan-page.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:apphimnario/constants.dart';
 import 'package:apphimnario/pages/about/about.dart';
 import '../../myprovider/DBProvider.dart';
-
+import 'package:url_launcher/url_launcher.dart';
 const List<String> list = <String>['Evento', 'Autor', 'Edicion', 'Ritmo'];
 String model="Evento";
 
@@ -52,6 +53,14 @@ class _HomePageState extends State<HomePage> {
       }
     });
   }
+  // Function to launch the app store URL
+  _launchURL(String url) async {
+    if (await canLaunch(url)) {
+      await launch(url);
+    } else {
+      throw 'Could not launch $url';
+    }
+  }
   String dropdownValue=model;
   int selectedIndex = 0;
 // crea un widget del tipo scaffol
@@ -62,7 +71,6 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         title: Text("kambak-himnario"),
         actions: [
-
           Container(
             padding: const EdgeInsets.symmetric(
                 horizontal: kDefaultPaddin, vertical: kDefaultPaddin ),
@@ -72,7 +80,7 @@ class _HomePageState extends State<HomePage> {
               ),
               onPressed: () async {
               },
-              child:        DropdownButton<String>(
+              child: DropdownButton<String>(
                 value: dropdownValue,
                 elevation: 16,
                 style: const TextStyle(color: Colors.white),
@@ -96,6 +104,7 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
           ),
+
         ],
 
       ),
@@ -136,7 +145,6 @@ class _HomePageState extends State<HomePage> {
               child: FutureBuilder<List<EventModel>>(
                 future: DBProvider.bd.getAllEvents(),
                 builder: (BuildContext context,AsyncSnapshot<List<EventModel>> snapshot) {
-                  print("paso1");
                   if (snapshot.hasData) {
                     List<EventModel> modelList = snapshot.data!;
                     return ListView.builder(
@@ -276,7 +284,9 @@ class _HomePageState extends State<HomePage> {
 
           ),
           title: const Text('Calificar'),
-          onTap: () {},
+          onTap: () {
+            _launchURL('https://www.example2.com');
+          },
         ),
         ListTile(
           leading: const Icon(
@@ -287,16 +297,19 @@ class _HomePageState extends State<HomePage> {
           onTap: () => context<ShareApp>().shareAplication(),
 
         ),
-        /* ListTile(
+         ListTile(
           leading: const Icon(
             Icons.warning_amber,
 
           ),
-          title: const Text('Notificar Error'),
-          onTap: () {
-            Navigator.pop(context);
-          },
-        ),*/
+          title: const Text('Planificar Alabanzas'),
+           onTap: () {
+             Navigator.push(
+               context,
+               MaterialPageRoute(builder: (context) => PLanPage()),
+             );
+           },
+        ),
         const ListTile(
           subtitle: Text('Redes sociales'),
         ),
@@ -305,7 +318,9 @@ class _HomePageState extends State<HomePage> {
             Icons.facebook,
           ),
           title: const Text('Facebook'),
-          onTap: () {},
+          onTap: () {
+            _launchURL('https://www.facebook.com/CompaniaTV');
+          },
         ),
         ListTile(
           leading: const Icon(
@@ -313,7 +328,7 @@ class _HomePageState extends State<HomePage> {
           ),
           title: const Text('Página Web'),
           onTap: () {
-            Navigator.pop(context);
+            _launchURL('https://tidecs.com');
           },
         ),
       ],

@@ -43,6 +43,8 @@ dependencies:
   sqflite:
   path:
   connectivity_plus:
+  url_launcher: ^6.0.9
+
 
 dev_dependencies:
   flutter_test:
